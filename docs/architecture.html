@@ -1,0 +1,709 @@
+<title>Argus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  :root{
+    --bg:#F5F6F4;
+    --surface:#FFFFFF;
+    --surface-2:#ECEFEC;
+    --ink:#12181B;
+    --ink-soft:#4B565C;
+    --ink-faint:#7C8A87;
+    --line:#DCE1DE;
+    --line-strong:#B7C0BC;
+    --accent:#0F6F76;
+    --accent-soft:#E3F1F1;
+    --good:#2F7A4F;
+    --good-soft:#E4F2E8;
+    --warn:#A8641A;
+    --warn-soft:#FBEEDD;
+    --crit:#A63B26;
+    --crit-soft:#FBE7E1;
+    --code-bg:#10181A;
+    --code-ink:#DCEAE7;
+    --code-accent:#7BDBD7;
+    --code-soft:#8CA29E;
+    --shadow: 0 1px 2px rgba(18,24,27,0.07), 0 10px 26px -14px rgba(18,24,27,0.16);
+    --radius: 10px;
+    --font-display:"IBM Plex Sans Condensed","Arial Narrow",sans-serif;
+    --font-body:"IBM Plex Sans",-apple-system,"Segoe UI",sans-serif;
+    --font-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0E1416; --surface:#161D20; --surface-2:#1B2327; --ink:#E8EDEB;
+      --ink-soft:#A7B3B0; --ink-faint:#69726F; --line:#263033; --line-strong:#34403F;
+      --accent:#4FC7C9; --accent-soft:#17282A; --good:#5FBE85; --good-soft:#16261D;
+      --warn:#E0A752; --warn-soft:#2E230F; --crit:#E2846C; --crit-soft:#2E1B15;
+      --shadow: 0 1px 2px rgba(0,0,0,0.4), 0 14px 32px -16px rgba(0,0,0,0.65);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0E1416; --surface:#161D20; --surface-2:#1B2327; --ink:#E8EDEB;
+    --ink-soft:#A7B3B0; --ink-faint:#69726F; --line:#263033; --line-strong:#34403F;
+    --accent:#4FC7C9; --accent-soft:#17282A; --good:#5FBE85; --good-soft:#16261D;
+    --warn:#E0A752; --warn-soft:#2E230F; --crit:#E2846C; --crit-soft:#2E1B15;
+    --shadow: 0 1px 2px rgba(0,0,0,0.4), 0 14px 32px -16px rgba(0,0,0,0.65);
+  }
+
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:var(--font-body); font-size:16px; line-height:1.62;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,h4{font-family:var(--font-display); margin:0; text-wrap:balance; color:var(--ink);}
+  p{margin:0;}
+  a{color:var(--accent);}
+  ::selection{background:var(--accent-soft); color:var(--ink);}
+  @media (prefers-reduced-motion:no-preference){
+    .fade-in{animation:fadeIn .5s ease-out both;}
+    @keyframes fadeIn{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;}}
+  }
+
+  .page{max-width:1040px; margin:0 auto; padding:0 24px 120px;}
+
+  /* ---------- nav ---------- */
+  .minnav{
+    position:sticky; top:0; z-index:20; background:var(--bg);
+    border-bottom:1px solid var(--line); backdrop-filter:saturate(140%) blur(6px);
+  }
+  .minnav-inner{
+    max-width:1040px; margin:0 auto; padding:0 24px;
+    display:flex; gap:2px; overflow-x:auto; scrollbar-width:thin;
+  }
+  .minnav a{
+    flex:0 0 auto; padding:12px 12px; font-family:var(--font-mono); font-size:.72rem;
+    letter-spacing:.04em; text-decoration:none; color:var(--ink-faint); white-space:nowrap;
+    border-bottom:2px solid transparent;
+  }
+  .minnav a:hover{color:var(--ink);}
+  .minnav a:focus-visible{outline:2px solid var(--accent); outline-offset:-2px;}
+  .minnav a b{color:var(--accent); font-weight:600; margin-right:.35em;}
+
+  /* ---------- masthead ---------- */
+  .masthead{padding:64px 0 40px; border-bottom:1px solid var(--line);}
+  .eyebrow{
+    font-family:var(--font-mono); font-size:.74rem; letter-spacing:.10em;
+    text-transform:uppercase; color:var(--accent); font-weight:500;
+  }
+  .masthead h1{
+    font-size:clamp(3rem,7vw,4.4rem); font-weight:700; letter-spacing:-.01em;
+    margin:14px 0 18px; line-height:.96;
+  }
+  .masthead .lede{
+    max-width:62ch; font-size:1.14rem; color:var(--ink-soft); line-height:1.55;
+  }
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:28px;}
+  .chip{
+    font-family:var(--font-mono); font-size:.72rem; color:var(--ink-soft);
+    border:1px solid var(--line-strong); border-radius:100px; padding:6px 12px;
+    background:var(--surface);
+  }
+
+  /* ---------- sections ---------- */
+  .section{padding:56px 0; border-bottom:1px solid var(--line);}
+  .section:last-of-type{border-bottom:none;}
+  .section-head{display:flex; align-items:baseline; gap:14px; margin-bottom:22px;}
+  .section-num{
+    font-family:var(--font-mono); font-size:.85rem; color:var(--ink-faint);
+    border:1px solid var(--line-strong); border-radius:6px; padding:2px 8px;
+  }
+  .section h2{font-size:clamp(1.5rem,2.6vw,1.85rem); font-weight:700;}
+  .section-intro{max-width:70ch; color:var(--ink-soft); font-size:1.02rem; margin-bottom:28px;}
+  .prose{max-width:70ch; color:var(--ink-soft); font-size:1rem;}
+  .prose + .prose{margin-top:14px;}
+  .prose strong{color:var(--ink); font-weight:600;}
+
+  /* ---------- component cards ---------- */
+  .card-grid{
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr));
+    gap:14px; margin-top:8px;
+  }
+  .card{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    padding:18px; box-shadow:var(--shadow);
+  }
+  .card .idx{font-family:var(--font-mono); font-size:.7rem; color:var(--accent); font-weight:600;}
+  .card h3{font-size:1.05rem; font-weight:600; margin:6px 0 8px;}
+  .card p{font-size:.92rem; color:var(--ink-soft); line-height:1.55;}
+
+  /* ---------- figures / diagrams ---------- */
+  figure{margin:32px 0 8px;}
+  .diagram-wrap{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    padding:18px; overflow-x:auto; box-shadow:var(--shadow);
+  }
+  figure svg{display:block; width:100%; height:auto; min-width:640px;}
+  figcaption{
+    margin-top:10px; font-size:.86rem; color:var(--ink-faint); max-width:70ch;
+  }
+  .diagram-label{font-family:var(--font-mono); font-size:11px; fill:var(--ink-soft);}
+  .diagram-label-strong{font-family:var(--font-mono); font-size:11px; fill:var(--ink);}
+  .node-title{font-family:var(--font-display); font-size:14px; font-weight:700; fill:var(--ink);}
+  .node-sub{font-family:var(--font-mono); font-size:10.5px; fill:var(--ink-faint);}
+
+  /* ---------- tables ---------- */
+  .table-wrap{overflow-x:auto; border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow);}
+  table{border-collapse:collapse; width:100%; min-width:640px; background:var(--surface);}
+  caption{caption-side:top; text-align:left; padding:14px 16px 0; font-size:.9rem; color:var(--ink-faint);}
+  th,td{text-align:left; padding:12px 16px; font-size:.9rem; vertical-align:top; border-bottom:1px solid var(--line);}
+  thead th{
+    font-family:var(--font-mono); font-size:.7rem; text-transform:uppercase; letter-spacing:.06em;
+    color:var(--ink-faint); background:var(--surface-2); font-weight:500;
+  }
+  tbody tr:last-child td{border-bottom:none;}
+  td.num, th.num{font-family:var(--font-mono); font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .weight{font-family:var(--font-mono); font-weight:600; color:var(--accent);}
+
+  /* ---------- threshold bands ---------- */
+  .bands{display:flex; flex-direction:column; gap:10px; margin:22px 0;}
+  .band{
+    display:grid; grid-template-columns:120px 1fr; gap:16px; align-items:center;
+    padding:14px 16px; border-radius:var(--radius); border:1px solid var(--line);
+  }
+  .band .score{font-family:var(--font-mono); font-weight:600; font-variant-numeric:tabular-nums;}
+  .band .desc{font-size:.92rem; color:var(--ink-soft);}
+  .band .desc strong{color:var(--ink);}
+  .band.good{background:var(--good-soft); border-color:color-mix(in srgb, var(--good) 35%, var(--line));}
+  .band.good .score{color:var(--good);}
+  .band.warn{background:var(--warn-soft); border-color:color-mix(in srgb, var(--warn) 35%, var(--line));}
+  .band.warn .score{color:var(--warn);}
+  .band.crit{background:var(--crit-soft); border-color:color-mix(in srgb, var(--crit) 35%, var(--line));}
+  .band.crit .score{color:var(--crit);}
+
+  /* ---------- code / log blocks ---------- */
+  pre.code{
+    background:var(--code-bg); color:var(--code-ink); border-radius:var(--radius);
+    padding:18px 20px; overflow-x:auto; font-family:var(--font-mono); font-size:.82rem;
+    line-height:1.65; box-shadow:var(--shadow); margin:18px 0;
+  }
+  pre.code .k{color:var(--code-accent);}
+  pre.code .c{color:var(--code-soft);}
+  pre.code .g{color:#8FD0A0;}
+  pre.code .w{color:#E3BB74;}
+
+  /* ---------- signal list ---------- */
+  .signals{display:flex; flex-direction:column; gap:0; margin:18px 0; border-top:1px solid var(--line);}
+  .signal{
+    display:grid; grid-template-columns:64px 180px 1fr; gap:16px; padding:14px 4px;
+    border-bottom:1px solid var(--line); align-items:baseline;
+  }
+  .signal .w{font-family:var(--font-mono); font-weight:600; color:var(--accent); font-variant-numeric:tabular-nums;}
+  .signal .name{font-weight:600; font-size:.94rem;}
+  .signal .what{font-size:.88rem; color:var(--ink-soft);}
+
+  /* ---------- phases ---------- */
+  .phases{display:flex; flex-direction:column; gap:0; margin-top:8px;}
+  .phase{
+    display:grid; grid-template-columns:88px 1fr; gap:20px; padding:18px 0;
+    border-top:1px solid var(--line);
+  }
+  .phase:last-child{border-bottom:1px solid var(--line);}
+  .phase .tag{font-family:var(--font-mono); font-size:.78rem; color:var(--accent); font-weight:600; padding-top:2px;}
+  .phase h4{font-size:1rem; font-weight:600; margin-bottom:4px;}
+  .phase p{font-size:.9rem; color:var(--ink-soft);}
+  .phase .dod{font-family:var(--font-mono); font-size:.78rem; color:var(--ink-faint); margin-top:6px;}
+
+  /* ---------- limitations ---------- */
+  .limits{display:flex; flex-direction:column; gap:12px; margin-top:8px;}
+  .limit{
+    display:grid; grid-template-columns:20px 1fr; gap:12px;
+    padding:14px 16px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+  }
+  .limit .mark{color:var(--crit); font-family:var(--font-mono); font-weight:700;}
+  .limit p{font-size:.92rem; color:var(--ink-soft);}
+
+  footer{
+    padding:36px 0 8px; color:var(--ink-faint); font-size:.82rem;
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;
+  }
+  footer .m{font-family:var(--font-mono);}
+
+  @media (max-width:640px){
+    .signal{grid-template-columns:48px 1fr; row-gap:4px;}
+    .signal .what{grid-column:1 / -1;}
+    .band{grid-template-columns:1fr;}
+    .phase{grid-template-columns:1fr;}
+  }
+</style>
+
+<div class="minnav">
+  <div class="minnav-inner">
+    <a href="#thesis"><b>00</b>Thesis</a>
+    <a href="#architecture"><b>01</b>Architecture</a>
+    <a href="#healing"><b>02</b>Self-healing</a>
+    <a href="#design-intel"><b>03</b>Design intelligence</a>
+    <a href="#autonomy"><b>04</b>Autonomy</a>
+    <a href="#data-model"><b>05</b>Data model</a>
+    <a href="#target-app"><b>06</b>Target app</a>
+    <a href="#judging"><b>07</b>Judging map</a>
+    <a href="#build"><b>08</b>Build sequence</a>
+    <a href="#limits"><b>09</b>Limitations</a>
+  </div>
+</div>
+
+<div class="page">
+
+  <header class="masthead">
+    <div class="eyebrow">Aivar Hackathon &middot; Autonomous QA Track</div>
+    <h1>Argus</h1>
+    <p class="lede">High-level design for an agent that watches an interface the way a sharp QA
+      engineer would, and keeps testing it correctly after the markup underneath it changes.
+      Two capabilities, one shared fingerprint of every element: what it should look like,
+      and how to find it again.</p>
+    <div class="chips">
+      <span class="chip">Design Intelligence + Self-Healing</span>
+      <span class="chip">Target: self-hosted storefront fork</span>
+      <span class="chip">Playwright &middot; Claude (multimodal) &middot; axe-core</span>
+      <span class="chip">Architecture v0.1</span>
+    </div>
+  </header>
+
+  <section class="section" id="thesis">
+    <div class="section-head"><span class="section-num">00</span><h2>Thesis</h2></div>
+    <div class="prose">
+      <p>Two failure modes drive this brief. Locator-based automation breaks the moment a class
+      name or DOM node changes &mdash; not because the feature broke, but because the pointer to
+      it did. And functional suites that only check &ldquo;does the click register&rdquo; let
+      visual and UX regressions ship untouched.</p>
+      <p>Argus treats both as the same underlying problem. An agent that only knows an
+      element&rsquo;s CSS path has exactly one signal, and no way to tell a broken locator from a
+      broken feature. An agent that also knows the element&rsquo;s <strong>role, label,
+      position, and appearance</strong> has enough redundancy to survive change, and enough
+      judgment to notice when something looks wrong even when nothing threw an error.
+      One fingerprint per element, two uses: <strong>locate it</strong>, and
+      <strong>evaluate it</strong>.</p>
+    </div>
+  </section>
+
+  <section class="section" id="architecture">
+    <div class="section-head"><span class="section-num">01</span><h2>System architecture</h2></div>
+    <p class="section-intro">The orchestrator is the only component that acts on the page or
+      writes to the report. Every other component answers a question the orchestrator asks it,
+      and hands the answer back.</p>
+
+    <figure>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 1000 660" role="img" aria-label="Argus system architecture: the Planner/Orchestrator drives the Target App Harness, receives DOM, accessibility tree and screenshots from the Perception Layer, calls the Locator/Healing Engine (backed by the Fingerprint Store) to resolve elements, calls the Design Intelligence Module (backed by a Design Reference) to compare the live render against intent, and streams every event to the Reporting Layer, which renders the QA Report.">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="currentColor"></path>
+            </marker>
+          </defs>
+
+          <!-- connectors -->
+          <g stroke="currentColor" stroke-width="1.4" fill="none" opacity="0.75">
+            <path d="M400,178 L270,72" marker-end="url(#arrow)"></path>
+            <path d="M155,120 L155,280" marker-end="url(#arrow)"></path>
+            <path d="M270,300 L400,244" marker-end="url(#arrow)"></path>
+            <path d="M600,178 L730,74" marker-start="url(#arrow)" marker-end="url(#arrow)"></path>
+            <path d="M845,120 L845,150" marker-start="url(#arrow)" marker-end="url(#arrow)"></path>
+            <path d="M600,244 L730,316" marker-start="url(#arrow)" marker-end="url(#arrow)"></path>
+            <path d="M845,390 L845,360" marker-end="url(#arrow)"></path>
+            <path d="M500,260 L500,518" marker-end="url(#arrow)"></path>
+            <path d="M500,600 L500,620" marker-end="url(#arrow)"></path>
+          </g>
+
+          <!-- edge labels -->
+          <g class="diagram-label">
+            <rect x="290" y="112" width="132" height="16" fill="var(--surface)"></rect>
+            <text x="356" y="124" text-anchor="middle">drives &middot; click / fill / navigate</text>
+
+            <rect x="120" y="192" width="70" height="16" fill="var(--surface)"></rect>
+            <text x="155" y="204" text-anchor="middle">renders</text>
+
+            <rect x="288" y="264" width="152" height="16" fill="var(--surface)"></rect>
+            <text x="364" y="276" text-anchor="middle">DOM &middot; AX tree &middot; screenshots</text>
+
+            <rect x="618" y="118" width="180" height="16" fill="var(--surface)"></rect>
+            <text x="708" y="130" text-anchor="middle">resolve &#8596; element + confidence</text>
+
+            <rect x="855" y="128" width="86" height="16" fill="var(--surface)"></rect>
+            <text x="898" y="140" text-anchor="start">selector cache</text>
+
+            <rect x="600" y="264" width="200" height="16" fill="var(--surface)"></rect>
+            <text x="700" y="276" text-anchor="middle">compare &#8596; deviations + severity</text>
+
+            <rect x="855" y="368" width="80" height="16" fill="var(--surface)"></rect>
+            <text x="898" y="380" text-anchor="start">design tokens</text>
+
+            <rect x="512" y="380" width="188" height="16" fill="var(--surface)"></rect>
+            <text x="606" y="392" text-anchor="middle">events &middot; findings &middot; healing log</text>
+          </g>
+
+          <!-- nodes -->
+          <g>
+            <rect x="40" y="40" width="230" height="80" rx="10" fill="var(--surface-2)" stroke="currentColor" stroke-width="1.2"></rect>
+            <text x="60" y="72" class="node-title">Target App Harness</text>
+            <text x="60" y="92" class="node-sub">self-hosted storefront fork</text>
+
+            <rect x="40" y="280" width="230" height="80" rx="10" fill="var(--surface-2)" stroke="currentColor" stroke-width="1.2"></rect>
+            <text x="60" y="312" class="node-title">Perception Layer</text>
+            <text x="60" y="332" class="node-sub">DOM &middot; AX tree &middot; styles &middot; screenshots</text>
+
+            <rect x="385" y="160" width="230" height="100" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"></rect>
+            <text x="405" y="200" class="node-title">Planner / Orchestrator</text>
+            <text x="405" y="220" class="node-sub">ReAct loop &middot; tool calls</text>
+            <text x="405" y="238" class="node-sub">scripted + exploratory</text>
+
+            <rect x="730" y="40" width="230" height="80" rx="10" fill="var(--surface-2)" stroke="currentColor" stroke-width="1.2"></rect>
+            <text x="750" y="72" class="node-title">Locator / Healing Engine</text>
+            <text x="750" y="92" class="node-sub">5-signal ensemble &middot; confidence</text>
+
+            <rect x="760" y="150" width="170" height="48" rx="8" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.2"></rect>
+            <text x="775" y="179" class="node-sub">Fingerprint Store</text>
+
+            <rect x="730" y="280" width="230" height="80" rx="10" fill="var(--surface-2)" stroke="currentColor" stroke-width="1.2"></rect>
+            <text x="750" y="312" class="node-title">Design Intelligence</text>
+            <text x="750" y="332" class="node-sub">axe-core + pixel diff + Claude</text>
+
+            <rect x="760" y="390" width="170" height="48" rx="8" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.2"></rect>
+            <text x="775" y="419" class="node-sub">Design Reference</text>
+
+            <rect x="385" y="520" width="230" height="80" rx="10" fill="var(--surface-2)" stroke="currentColor" stroke-width="1.2"></rect>
+            <text x="405" y="552" class="node-title">Reporting Layer</text>
+            <text x="405" y="572" class="node-sub">append-only structured event log</text>
+
+            <rect x="435" y="620" width="130" height="30" rx="15" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.4"></rect>
+            <text x="500" y="640" class="diagram-label-strong" text-anchor="middle">QA Report</text>
+          </g>
+        </svg>
+      </div>
+      <figcaption>Fig. 1 &mdash; The orchestrator is the hub: it drives the target app, reads what
+        the perception layer sees, asks the healing engine to resolve elements and the design
+        module to judge them, and streams everything to the reporting layer. No component talks
+        to another directly.</figcaption>
+    </figure>
+
+    <div class="card-grid">
+      <div class="card"><span class="idx">01</span><h3>Target App Harness</h3>
+        <p>A self-hosted fork of an open-source storefront, not a public production site
+        (see &sect;06) &mdash; so the flow, and the markup underneath it, are ours to break on demand.</p></div>
+      <div class="card"><span class="idx">02</span><h3>Perception Layer</h3>
+        <p>Playwright + CDP pulls the DOM, accessibility tree, computed styles, and full-page /
+        element screenshots after every action. The only place raw page state enters the system.</p></div>
+      <div class="card"><span class="idx">03</span><h3>Element Fingerprint Store</h3>
+        <p>One record per element the agent cares about: role, name, text, relative position, a
+        screenshot-crop hash, and its selector history &mdash; what a heal is compared against.</p></div>
+      <div class="card"><span class="idx">04</span><h3>Locator / Healing Engine</h3>
+        <p>Resolves a fingerprint to a live element. Tries the cached selector first; on failure,
+        scores five independent signals and heals to the best match, or refuses to guess (&sect;02).</p></div>
+      <div class="card"><span class="idx">05</span><h3>Design Intelligence Module</h3>
+        <p>Diffs the live render against a reference (Figma export, screenshots, or written spec)
+        on a deterministic track and a Claude-based semantic track (&sect;03).</p></div>
+      <div class="card"><span class="idx">06</span><h3>Planner / Orchestrator</h3>
+        <p>A ReAct-style loop over a tool set &mdash; navigate, click, fill, screenshot, resolve,
+        compare_design, run_axe, report_finding. Runs the script, then explores on a budget (&sect;04).</p></div>
+      <div class="card"><span class="idx">07</span><h3>Reporting Layer</h3>
+        <p>Every action, healing decision, and deviation is an append-only structured event.
+        The report is a rendering of that log, not a separate write path.</p></div>
+      <div class="card"><span class="idx">08</span><h3>CI Gate <em>(stretch)</em></h3>
+        <p>Same orchestrator, headless, non-zero exit on any Critical finding &mdash; a pipeline
+        check rather than a demo script.</p></div>
+    </div>
+  </section>
+
+  <section class="section" id="healing">
+    <div class="section-head"><span class="section-num">02</span><h2>Self-healing: signals, scoring, escalation</h2></div>
+    <p class="section-intro">A locator is a bet on one signal &mdash; a CSS path, most often.
+      Argus keeps five, and only trusts a heal when enough of them agree.</p>
+
+    <div class="signals">
+      <div class="signal"><span class="w">0.30</span><span class="name">Role + accessible name</span>
+        <span class="what">Survives markup changes entirely; breaks only if the a11y semantics themselves change.</span></div>
+      <div class="signal"><span class="w">0.25</span><span class="name">Visual similarity</span>
+        <span class="what">Perceptual hash of the element&rsquo;s screenshot crop vs. its stored fingerprint; catches restyles that keep the same role.</span></div>
+      <div class="signal"><span class="w">0.20</span><span class="name">Semantic text match</span>
+        <span class="what">Exact or fuzzy match on visible/label text; cheap and strong whenever copy is stable.</span></div>
+      <div class="signal"><span class="w">0.15</span><span class="name">Relative position</span>
+        <span class="what">Bounding-box proximity to the element&rsquo;s last known location and to stable anchors nearby.</span></div>
+      <div class="signal"><span class="w">0.10</span><span class="name">Historical trend</span>
+        <span class="what">How many times this fingerprint has healed before, and how stable the winning signal has been.</span></div>
+    </div>
+
+    <pre class="code"><span class="c">confidence =</span> 0.30&middot;role_name <span class="c">+</span> 0.25&middot;visual_sim <span class="c">+</span> 0.20&middot;text_match <span class="c">+</span> 0.15&middot;position <span class="c">+</span> 0.10&middot;history</pre>
+
+    <div class="bands">
+      <div class="band good"><span class="score">&ge; 0.85</span>
+        <span class="desc"><strong>Auto-heal, silently.</strong> Cache the new selector, continue the flow. Logged, not flagged.</span></div>
+      <div class="band warn"><span class="score">0.60&ndash;0.85</span>
+        <span class="desc"><strong>Auto-heal, flagged.</strong> Continue the flow, but mark the step &ldquo;verify&rdquo; in the report.</span></div>
+      <div class="band crit"><span class="score">&lt; 0.60</span>
+        <span class="desc"><strong>Escalate.</strong> Do not guess &mdash; pause the step and queue it for human review.</span></div>
+    </div>
+
+    <figure>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 900 480" role="img" aria-label="Healing decision flow: a cache hit uses the selector directly; a cache miss runs a five-signal ensemble, computes a weighted confidence score, and routes to auto-heal silently above 0.85, auto-heal with a verify flag between 0.60 and 0.85, or escalate to human review below 0.60.">
+          <defs>
+            <marker id="arrow2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="currentColor"></path>
+            </marker>
+          </defs>
+
+          <g stroke="currentColor" stroke-width="1.4" fill="none" opacity="0.8">
+            <path d="M450,76 L450,120" marker-end="url(#arrow2)"></path>
+            <path d="M450,176 L450,220" marker-end="url(#arrow2)"></path>
+            <path d="M550,48 L640,48" stroke-dasharray="4 4" marker-end="url(#arrow2)"></path>
+            <path d="M420,276 L165,340" marker-end="url(#arrow2)"></path>
+            <path d="M450,276 L450,340" marker-end="url(#arrow2)"></path>
+            <path d="M480,276 L735,340" marker-end="url(#arrow2)"></path>
+            <path d="M165,430 L165,448" marker-end="url(#arrow2)"></path>
+            <path d="M450,430 L450,448" marker-end="url(#arrow2)"></path>
+            <path d="M735,430 L735,448" marker-end="url(#arrow2)"></path>
+          </g>
+
+          <g class="diagram-label">
+            <rect x="382" y="90" width="136" height="16" fill="var(--surface)"></rect>
+            <text x="450" y="102" text-anchor="middle">cache miss</text>
+            <rect x="395" y="190" width="110" height="16" fill="var(--surface)"></rect>
+            <text x="450" y="202" text-anchor="middle">score = &Sigma; w&middot;signal</text>
+            <rect x="558" y="34" width="150" height="16" fill="var(--surface)"></rect>
+            <text x="633" y="46" text-anchor="middle">cache hit &middot; use directly</text>
+            <rect x="245" y="298" width="60" height="16" fill="var(--surface)"></rect>
+            <text x="275" y="310" text-anchor="middle">&ge; 0.85</text>
+            <rect x="455" y="298" width="90" height="16" fill="var(--surface)"></rect>
+            <text x="500" y="310" text-anchor="middle">0.60&ndash;0.85</text>
+            <rect x="600" y="298" width="60" height="16" fill="var(--surface)"></rect>
+            <text x="630" y="310" text-anchor="middle">&lt; 0.60</text>
+          </g>
+
+          <rect x="350" y="20" width="200" height="56" rx="9" fill="var(--surface-2)" stroke="currentColor" stroke-width="1.2"></rect>
+          <text x="450" y="53" class="node-title" text-anchor="middle">Cached selector lookup</text>
+
+          <rect x="630" y="20" width="220" height="56" rx="9" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.2" stroke-dasharray="3 3"></rect>
+          <text x="740" y="53" class="node-sub" text-anchor="middle">fast path &middot; skips signals</text>
+
+          <rect x="330" y="120" width="240" height="56" rx="9" fill="var(--surface-2)" stroke="currentColor" stroke-width="1.2"></rect>
+          <text x="450" y="153" class="node-title" text-anchor="middle">Run 5-signal ensemble</text>
+
+          <rect x="330" y="220" width="240" height="56" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"></rect>
+          <text x="450" y="253" class="node-title" text-anchor="middle">Weighted confidence score</text>
+
+          <rect x="40" y="340" width="250" height="90" rx="10" fill="var(--good-soft)" stroke="var(--good)" stroke-width="1.4"></rect>
+          <text x="165" y="368" class="node-title" text-anchor="middle">Auto-heal, silently</text>
+          <text x="165" y="386" class="node-sub" text-anchor="middle">cache new selector</text>
+          <text x="165" y="402" class="node-sub" text-anchor="middle">no flag on the step</text>
+
+          <rect x="325" y="340" width="250" height="90" rx="10" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="1.4"></rect>
+          <text x="450" y="368" class="node-title" text-anchor="middle">Auto-heal, flagged</text>
+          <text x="450" y="386" class="node-sub" text-anchor="middle">continue the flow</text>
+          <text x="450" y="402" class="node-sub" text-anchor="middle">step marked &ldquo;verify&rdquo;</text>
+
+          <rect x="610" y="340" width="250" height="90" rx="10" fill="var(--crit-soft)" stroke="var(--crit)" stroke-width="1.4"></rect>
+          <text x="735" y="368" class="node-title" text-anchor="middle">Escalate, pause step</text>
+          <text x="735" y="386" class="node-sub" text-anchor="middle">no auto action taken</text>
+          <text x="735" y="402" class="node-sub" text-anchor="middle">queued for a human</text>
+
+          <text x="165" y="465" class="diagram-label" text-anchor="middle">continue</text>
+          <text x="450" y="465" class="diagram-label" text-anchor="middle">continue, flagged</text>
+          <text x="735" y="465" class="diagram-label" text-anchor="middle">human review queue</text>
+        </svg>
+      </div>
+      <figcaption>Fig. 2 &mdash; Healing only runs on a cache miss; most locates take the dashed
+        fast path and never touch the signal ensemble. Below 0.60 confidence the agent takes no
+        action at all, by design.</figcaption>
+    </figure>
+
+    <div class="prose"><p>The explainability requirement isn&rsquo;t a separate feature &mdash;
+      it&rsquo;s the same score, written down. Every heal produces a log entry naming which
+      signals fired and what they contributed, using the BRD&rsquo;s own example:</p></div>
+
+    <pre class="code"><span class="c">[heal] step=apply_coupon fingerprint=btn_apply_coupon_04</span>
+  primary selector FAILED: <span class="w">button.cta-primary-lg</span>
+  signals:
+    role+name    <span class="g">0.91</span>  (button, "Apply Coupon")
+    visual sim   <span class="g">0.88</span>  (crop hash &Delta; 0.06)
+    text match   <span class="g">1.00</span>  ("Apply Coupon" exact)
+    position     <span class="w">0.74</span>  (shifted 18px right, same row)
+    history      <span class="w">0.60</span>  (2 prior heals, stable)
+  &rarr; score <span class="k">0.87</span> &middot; AUTO-HEALED &middot; new selector cached
+  &rarr; button[data-testid="coupon-apply"]  (was button.cta-primary-lg)</pre>
+  </section>
+
+  <section class="section" id="design-intel">
+    <div class="section-head"><span class="section-num">03</span><h2>Design intelligence: two tracks of evidence</h2></div>
+    <p class="section-intro">Two independent tracks feed the same finding shape, so a report
+      never has to say &ldquo;the model thinks this is wrong&rdquo; without also saying what
+      rule or pixel backs it up.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Track</th><th>Method</th><th>Catches</th><th>Example finding</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>Deterministic</strong></td>
+            <td>axe-core injected into the live page + pixel/SSIM diff against reference screenshots, aligned by element bounding box.</td>
+            <td>Contrast ratio, missing alt text, keyboard nav, ARIA roles, layout drift, broken breakpoints.</td>
+            <td>&ldquo;Price summary overlaps the CTA at 375px width.&rdquo;</td>
+          </tr>
+          <tr>
+            <td><strong>Semantic</strong><br><span style="color:var(--ink-faint); font-size:.82rem;">Claude, multimodal</span></td>
+            <td>Annotated screenshot + extracted design tokens + accessibility tree, sent with a structured prompt requesting typed deviations.</td>
+            <td>Off-brand color, inconsistent type scale, spacing that reads as unintentional &mdash; and, with no spec at all, UX smells (bonus).</td>
+            <td>&ldquo;Checkout button is #1E88E5; spec calls for #0F6F76&rdquo; / &ldquo;Submit sits below the fold at 720px.&rdquo;</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="prose" style="margin-top:18px;"><p>Every finding &mdash; deterministic or
+      semantic &mdash; carries the same five fields: <strong>expected, found, evidence,
+      category, severity</strong>. That shared shape is what lets the two tracks merge into one
+      report instead of two.</p></div>
+  </section>
+
+  <section class="section" id="autonomy">
+    <div class="section-head"><span class="section-num">04</span><h2>Autonomy: scripted vs. exploratory budget</h2></div>
+    <p class="section-intro">A fixed script proves the agent can drive a browser; it doesn&rsquo;t
+      prove judgment. So the orchestrator runs in two modes, back to back, on every pass.</p>
+
+    <div class="card-grid" style="grid-template-columns:1fr 1fr;">
+      <div class="card">
+        <span class="idx">Mode A</span><h3>Scripted</h3>
+        <p>The given test plan &mdash; e.g. add to cart &rarr; apply coupon &rarr; ship &rarr;
+        pay &mdash; runs first. Establishes the baseline flow and the fingerprints everything
+        else is measured against.</p>
+      </div>
+      <div class="card">
+        <span class="idx">Mode B</span><h3>Exploratory</h3>
+        <p>A fixed action budget (e.g. 10 moves) spent after the script completes. The agent
+        chooses what to probe &mdash; invalid coupon codes, empty required fields, a resized
+        viewport, tabbing through the form instead of clicking.</p>
+      </div>
+    </div>
+    <div class="prose" style="margin-top:18px;">
+      <p>Every exploratory action, and the reason it was chosen, is logged &mdash; so
+      &ldquo;autonomy&rdquo; is auditable rather than asserted. The escalation rule from
+      &sect;02 applies uniformly: if healing confidence drops below 0.60 mid-flow, or the design
+      module can&rsquo;t classify a deviation with confidence, the step is paused and queued for
+      review rather than marked pass or fail.</p>
+    </div>
+  </section>
+
+  <section class="section" id="data-model">
+    <div class="section-head"><span class="section-num">05</span><h2>Data model</h2></div>
+    <p class="section-intro">Four records. Everything in the report and the healing log is a
+      view over these.</p>
+    <pre class="code"><span class="k">ElementFingerprint</span> {
+  id, flow_id, step_id, role, accessible_name, text,
+  selector_history[], bbox_relative, style_signature, crop_hash,
+  confidence_history[], last_confirmed_at
+}
+<span class="k">TestFlow</span>  { id, name, steps[] }
+<span class="k">Step</span>      { action, target_fingerprint_id, params, mode: <span class="c">scripted | exploratory</span> }
+<span class="k">Finding</span>   {
+  id, category: <span class="c">functional | layout | color_typography | accessibility | ux</span>,
+  severity: <span class="c">critical | high | medium | low</span>,
+  expected, actual, evidence[], confidence, step_id
+}
+<span class="k">HealingEvent</span> {
+  id, fingerprint_id, run_id, failed_selector, signals[],
+  winning_signal, score, decision: <span class="c">auto | flag | escalate</span>
+}</pre>
+  </section>
+
+  <section class="section" id="target-app">
+    <div class="section-head"><span class="section-num">06</span><h2>Target application</h2></div>
+    <div class="prose">
+      <p>The live-heal moment (&sect;02, 25% of the judged score) means editing a selector
+      mid-demo and watching the agent recover in front of the room. That&rsquo;s only possible
+      if the team controls the source &mdash; so: <strong>fork a small open-source storefront</strong>
+      (cart, coupon, shipping, payment &mdash; enough surface for the BRD&rsquo;s own example
+      scenario) and run it locally, rather than pointing at a public demo site.</p>
+      <p><strong>Baseline:</strong> a minimal React/Next.js storefront template with a checkout
+      flow already built, restyled just enough to give the design-intelligence module something
+      concrete to check against.<br>
+      <strong>Fallback if time is short:</strong> mirror Sauce Demo (saucedemo.com) locally
+      &mdash; its login &rarr; cart &rarr; checkout flow maps directly onto the BRD example, and
+      it&rsquo;s simple enough to fork in under an hour.</p>
+    </div>
+  </section>
+
+  <section class="section" id="judging">
+    <div class="section-head"><span class="section-num">07</span><h2>Judging criteria &rarr; architecture map</h2></div>
+    <p class="section-intro">Nothing here should be built without a line back to a scored
+      criterion.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Criterion</th><th class="num">Weight</th><th>Owning component(s)</th><th>Demonstrated by</th></tr></thead>
+        <tbody>
+          <tr><td>Self-healing robustness</td><td class="num weight">25%</td>
+            <td>Healing Engine + Fingerprint Store</td>
+            <td>Live: rename a class, reorder the DOM mid-demo, show the heal log (&sect;02).</td></tr>
+          <tr><td>Design intelligence quality</td><td class="num weight">20%</td>
+            <td>Design Intelligence Module</td>
+            <td>Two+ deviation categories on one run; deterministic track keeps the semantic track&rsquo;s false positives down.</td></tr>
+          <tr><td>Autonomy &amp; reasoning</td><td class="num weight">20%</td>
+            <td>Planner / Orchestrator</td>
+            <td>Exploratory-budget actions logged with the reason each was chosen (&sect;04).</td></tr>
+          <tr><td>Report usefulness</td><td class="num weight">15%</td>
+            <td>Reporting Layer</td>
+            <td>Every finding carries expected / found / evidence / severity / confidence &mdash; never a bare pass/fail.</td></tr>
+          <tr><td>Technical execution &amp; code quality</td><td class="num weight">10%</td>
+            <td>All</td>
+            <td>Working end-to-end demo; the structured event log is the single source of truth for the report.</td></tr>
+          <tr><td>Novelty / &ldquo;wow&rdquo; factor</td><td class="num weight">10%</td>
+            <td>Healing Engine + Design Intelligence</td>
+            <td>Cross-signal healing shown live; UX-smell detection with no spec supplied (bonus).</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="build">
+    <div class="section-head"><span class="section-num">08</span><h2>Build sequence</h2></div>
+    <p class="section-intro">Ordered by dependency, not by ambition &mdash; each phase needs the
+      last one working.</p>
+    <div class="phases">
+      <div class="phase"><span class="tag">Phase 0</span>
+        <div><h4>Harness</h4><p>Fork the target app, stand up the Playwright driver, confirm one
+        scripted flow runs headless.</p><div class="dod">done when: green run, no assertions yet.</div></div></div>
+      <div class="phase"><span class="tag">Phase 1</span>
+        <div><h4>Baseline execution</h4><p>Fingerprint capture on first run, single-selector
+        locate, first report renders.</p><div class="dod">done when: one full flow produces a report with real screenshots.</div></div></div>
+      <div class="phase"><span class="tag">Phase 2</span>
+        <div><h4>Healing engine</h4><p>Implement the five signals, scoring, and threshold bands;
+        rehearse the live break/heal moment.</p><div class="dod">done when: a manually broken selector heals and the log shows why.</div></div></div>
+      <div class="phase"><span class="tag">Phase 3</span>
+        <div><h4>Design intelligence</h4><p>Wire in axe-core; ingest a reference (spec or
+        screenshots); get typed deviations back from Claude.</p><div class="dod">done when: two deviation categories surface on one run.</div></div></div>
+      <div class="phase"><span class="tag">Phase 4</span>
+        <div><h4>Autonomy</h4><p>Add the exploratory action budget after the scripted flow; wire
+        escalation to the Phase 2 thresholds.</p><div class="dod">done when: the report contains at least one agent-chosen finding.</div></div></div>
+      <div class="phase"><span class="tag">Phase 5</span>
+        <div><h4>Report polish + rehearsal</h4><p>Finalize the report layout and
+        confidence/severity legend; dry-run the 5-minute pitch end to end.</p><div class="dod">done when: the pitch runs without touching the terminal.</div></div></div>
+      <div class="phase"><span class="tag">Stretch</span>
+        <div><h4>Cross-run learning, CI gate, root-cause hints, multilingual pass</h4>
+        <p>In that order, as time allows &mdash; each is additive and none blocks the core score.</p></div></div>
+    </div>
+  </section>
+
+  <section class="section" id="limits">
+    <div class="section-head"><span class="section-num">09</span><h2>Known limitations</h2></div>
+    <div class="limits">
+      <div class="limit"><span class="mark">&times;</span><p>Visual similarity uses a lightweight
+        perceptual hash, not a UI-tuned embedding model &mdash; two visually close but
+        semantically different icon buttons can still be confused.</p></div>
+      <div class="limit"><span class="mark">&times;</span><p>The exploration budget is a fixed
+        action count, not a coverage-driven policy &mdash; it can spend itself somewhere
+        low-value on an unlucky run.</p></div>
+      <div class="limit"><span class="mark">&times;</span><p>Confidence thresholds (0.85 / 0.60)
+        are hand-tuned for the demo flow, not calibrated against a labeled dataset &mdash;
+        they&rsquo;ll need retuning on a different app.</p></div>
+      <div class="limit"><span class="mark">&times;</span><p>The fingerprint store is local
+        (SQLite/JSON) &mdash; no shared state across parallel runs or team members yet.</p></div>
+      <div class="limit"><span class="mark">&times;</span><p>Semantic design comparison costs one
+        multimodal call per screenshot; the hackathon build checks key breakpoints only, not the
+        full responsive matrix.</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <span class="m">Aivar Innovations &middot; Autonomous QA Agent track</span>
+    <span class="m">Argus &middot; Architecture v0.1</span>
+  </footer>
+
+</div>
