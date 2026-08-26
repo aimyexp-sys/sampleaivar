@@ -1,0 +1,23 @@
+# Written design spec (BRD §3A fallback format) — the reference the Design Intelligence
+# Module compares the live render against when no Figma export is supplied.
+colors:
+  primary: "#0F6F76"
+  ink: "#12181B"
+  background: "#F5F6F4"
+
+typography:
+  fontFamily: "system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+  baseSizePx: 16
+
+layout:
+  navAlignment: "left"
+  minTapTargetPx: 44
+  maxContentWidthPx: 720
+
+accessibility:
+  minContrastRatio: 4.5
+  requireAltText: true
+  requireLabelForInputs: true
+
+breakpoints:
+  mobileMaxPx: 480

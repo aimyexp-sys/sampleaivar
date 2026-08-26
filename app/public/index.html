@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Trailhead — Shop</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <nav class="nav"><a href="index.html">Trailhead</a><a href="cart.html" id="cart-link">Cart</a></nav>
+  <main class="page">
+    <h1>Shop</h1>
+    <div class="product-grid" id="product-grid"></div>
+  </main>
+  <script src="app.js"></script>
+  <script>
+    const grid = document.getElementById("product-grid");
+    Argus.PRODUCTS.forEach((p) => {
+      const card = document.createElement("div");
+      card.className = "product-card";
+      const altAttr = p.alt ? `alt="${p.alt}"` : "";
+      card.innerHTML = `
+        <img ${altAttr} src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='140'><rect width='200' height='140' fill='%230F6F76'/></svg>">
+        <h3>${p.name}</h3>
+        <p>$${p.price.toFixed(2)}</p>
+        <button class="btn-add-to-cart" data-product-id="${p.id}">Add to Cart</button>
+      `;
+      grid.appendChild(card);
+    });
+    grid.addEventListener("click", (event) => {
+      const btn = event.target.closest(".btn-add-to-cart");
+      if (!btn) return;
+      Argus.addToCart(btn.dataset.productId);
+      btn.textContent = "Added";
+      setTimeout(() => (btn.textContent = "Add to Cart"), 900);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Trailhead — Cart</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <nav class="nav"><a href="index.html">Trailhead</a><a href="cart.html">Cart</a></nav>
+  <main class="page">
+    <h1>Your Cart</h1>
+    <div id="cart-lines"></div>
+    <div class="coupon-row">
+      <input type="text" id="coupon-input" placeholder="Coupon code">
+      <button class="btn-apply-v2" id="apply-coupon-btn-v2" data-action="apply-coupon">Apply Coupon</button>
+    </div>
+    <p id="coupon-message" class="fine-print"></p>
+    <div class="price-summary" id="price-summary"></div>
+    <a href="checkout.html"><button class="btn-checkout" id="proceed-to-checkout-btn">Proceed to Checkout</button></a>
+  </main>
+  <script src="app.js"></script>
+  <script>
+    function render() {
+      const lines = Argus.cartLines();
+      document.getElementById("cart-lines").innerHTML = lines.map((line) => `
+        <div class="cart-row"><span>${line.product.name} × ${line.qty}</span><span>$${(line.product.price * line.qty).toFixed(2)}</span></div>
+      `).join("") || "<p>Your cart is empty.</p>";
+      const subtotal = Argus.cartSubtotal();
+      document.getElementById("price-summary").innerHTML = `<strong>Subtotal: $${subtotal.toFixed(2)}</strong>`;
+    }
+    render();
+    // Event delegation on a stable data-action, not a hardcoded id/class — so renaming the
+    // button's id or class (the self-healing demo in README.md) breaks the locator, not the feature.
+    document.querySelector("main").addEventListener("click", (event) => {
+      if (!event.target.closest('[data-action="apply-coupon"]')) return;
+      const code = document.getElementById("coupon-input").value.trim();
+      const result = Argus.applyCoupon(code);
+      document.getElementById("coupon-message").textContent = result.valid
+        ? `Coupon applied: -$${result.discount.toFixed(2)}`
+        : "";
+    });
+  </script>
+</body>
+</html>

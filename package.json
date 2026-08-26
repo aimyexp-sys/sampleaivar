@@ -1,0 +1,15 @@
+{
+  "name": "argus",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Autonomous QA agent — design intelligence + self-healing test automation (Aivar hackathon)",
+  "workspaces": [
+    "agent",
+    "app"
+  ],
+  "scripts": {
+    "app": "npm run start --workspace app",
+    "agent": "npm run start --workspace agent",
+    "test": "npm run test --workspace agent"
+  }
+}

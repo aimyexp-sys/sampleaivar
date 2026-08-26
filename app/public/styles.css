@@ -1,0 +1,77 @@
+:root {
+  --color-primary: #0F6F76;
+  --color-ink: #12181B;
+  --color-ink-soft: #4B565C;
+  --color-bg: #F5F6F4;
+  --color-surface: #FFFFFF;
+  --color-line: #DCE1DE;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-ink);
+}
+
+.nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-surface);
+}
+
+.nav a { color: var(--color-ink); text-decoration: none; font-weight: 600; }
+
+.page { max-width: 720px; margin: 0 auto; padding: 24px; }
+
+.product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+
+.product-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.product-card img { width: 100%; height: 140px; object-fit: cover; border-radius: 6px; }
+
+button {
+  font: inherit;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 20px;
+  min-height: 44px;
+  cursor: pointer;
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.cart-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--color-line); }
+
+.coupon-row { display: flex; gap: 8px; margin: 20px 0; }
+.coupon-row input { flex: 1; padding: 12px; border: 1px solid var(--color-line); border-radius: 8px; }
+
+.price-summary { margin: 20px 0; padding: 16px; background: var(--color-surface); border-radius: 8px; }
+
+/* Deliberate off-spec color for the design-intelligence demo (spec: var(--color-primary) / #0F6F76). */
+.btn-checkout { background: #1E88E5; }
+
+/* Deliberate low-contrast text — an intentional accessibility finding for the demo. */
+.fine-print { color: #B9C0BE; font-size: 12px; }
+
+.form-field { margin-bottom: 16px; }
+.form-field input { width: 100%; padding: 12px; border: 1px solid var(--color-line); border-radius: 8px; }
+
+/* Deliberate layout regression at narrow viewports — an intentional design-intelligence finding. */
+@media (max-width: 480px) {
+  .price-summary {
+    position: relative;
+    top: 34px;
+    z-index: 5;
+  }
+}

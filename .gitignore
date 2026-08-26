@@ -1,0 +1,7 @@
+node_modules/
+dist/
+reports/
+.env
+*.log
+.DS_Store
+.argus-state/

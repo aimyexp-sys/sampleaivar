@@ -1,0 +1,23 @@
+{
+  "id": "checkout-flow",
+  "name": "Add to cart, apply coupon, ship, pay",
+  "steps": [
+    { "id": "s1",  "action": "navigate",   "mode": "scripted", "params": { "path": "/index.html" } },
+    { "id": "s2",  "action": "click",      "mode": "scripted", "targetFingerprintId": "btn_add_to_cart_p1",  "params": { "selector": "[data-product-id=\"p1\"]" } },
+    { "id": "s3",  "action": "navigate",   "mode": "scripted", "params": { "path": "/cart.html" } },
+    { "id": "s4",  "action": "fill",       "mode": "scripted", "targetFingerprintId": "input_coupon_code",   "params": { "selector": "#coupon-input", "value": "SAVE10" } },
+    { "id": "s5",  "action": "click",      "mode": "scripted", "targetFingerprintId": "btn_apply_coupon_04", "params": { "selector": ".cta-primary-lg" } },
+    { "id": "s6",  "action": "assertText", "mode": "scripted", "params": { "selector": "#coupon-message", "contains": "Coupon applied" } },
+    { "id": "s7",  "action": "click",      "mode": "scripted", "targetFingerprintId": "btn_proceed_checkout", "params": { "selector": "#proceed-to-checkout-btn" } },
+    { "id": "s8",  "action": "fill",       "mode": "scripted", "targetFingerprintId": "input_full_name", "params": { "selector": "#full-name", "value": "Jordan Rivera" } },
+    { "id": "s9",  "action": "fill",       "mode": "scripted", "targetFingerprintId": "input_address",   "params": { "selector": "#address", "value": "142 Ridge Trail" } },
+    { "id": "s10", "action": "fill",       "mode": "scripted", "targetFingerprintId": "input_city",      "params": { "selector": "#city", "value": "Boulder" } },
+    { "id": "s11", "action": "fill",       "mode": "scripted", "targetFingerprintId": "input_zip",       "params": { "selector": "#zip", "value": "80301" } },
+    { "id": "s12", "action": "click",      "mode": "scripted", "targetFingerprintId": "btn_continue_payment", "params": { "selector": "#continue-payment-btn" } },
+    { "id": "s13", "action": "fill",       "mode": "scripted", "targetFingerprintId": "input_card_number", "params": { "selector": "#card-number", "value": "4242424242424242" } },
+    { "id": "s14", "action": "fill",       "mode": "scripted", "targetFingerprintId": "input_expiry",      "params": { "selector": "#expiry", "value": "12/29" } },
+    { "id": "s15", "action": "fill",       "mode": "scripted", "targetFingerprintId": "input_cvv",         "params": { "selector": "#cvv", "value": "123" } },
+    { "id": "s16", "action": "click",      "mode": "scripted", "targetFingerprintId": "btn_pay_now", "params": { "selector": "#pay-now-btn" } },
+    { "id": "s17", "action": "assertText", "mode": "scripted", "params": { "selector": "#confirmation", "contains": "Order confirmed" } }
+  ]
+}
